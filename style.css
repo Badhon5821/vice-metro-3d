@@ -42,6 +42,16 @@ body,
   cursor: grabbing;
 }
 
+.damage-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0) 42%, rgba(220, 38, 38, 0.72) 100%);
+  transition: opacity 0.14s ease-out;
+}
+
 .hidden {
   display: none !important;
 }
