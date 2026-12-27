@@ -271,6 +271,37 @@
       this.playTone(466, 466, 0.24, 'sawtooth', 0.14);
     }
 
+    playTrafficHorn(distance = 10) {
+      if (!this.ctx || this.muted) return;
+      const atten = Math.max(0.03, Math.min(1, 1 - distance / 42));
+      const base = 330 + (Math.random() * 60 - 30);
+      this.playTone(base, base, 0.22, 'sawtooth', 0.12 * atten);
+      this.playTone(base * 1.25, base * 1.25, 0.22, 'sawtooth', 0.1 * atten);
+    }
+
+    playTireScreech(intensity = 0.7) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const vol = Math.min(0.16, 0.09 * intensity);
+      this.playNoiseHit(now, 0.22, 2350, vol, this.sfxGain);
+      this.playTone(980, 740, 0.18, 'triangle', vol * 0.55);
+    }
+
+    playImpactThud(intensity = 1) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      this.playNoiseHit(now, 0.14, 240, Math.min(0.36, 0.22 * intensity), this.sfxGain);
+      this.playTone(135, 42, 0.16, 'sine', Math.min(0.34, 0.22 * intensity));
+    }
+
+    playExplosion() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      this.playNoiseHit(now, 0.78, 190, 0.55, this.sfxGain);
+      this.playNoiseHit(now + 0.05, 0.55, 580, 0.34, this.sfxGain);
+      this.playTone(95, 24, 0.65, 'sawtooth', 0.42);
+    }
+
     playDoor() {
       this.playTone(165, 80, 0.11, 'triangle', 0.25);
     }
