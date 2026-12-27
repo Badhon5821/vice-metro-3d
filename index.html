@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0b1018" />
+    <meta name="description" content="VICE METRO 3D — Luxury Open-World Edition Owned & Created by Badhon (Bodiul Alam Badhon). Realistic 3D supercars, bikes, flyable helicopter, weapons, police chases & empire ownership." />
+    <title>VICE METRO 3D — Owner: Badhon</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="gameRoot">
+      <!-- 3D WebGL Canvas Mount -->
+      <div id="canvasContainer"></div>
+
+      <!-- Center Aiming Crosshair (Visible on foot with gun) -->
+      <div id="crosshair" class="crosshair hidden">
+        <span></span>
+      </div>
+
+      <!-- Live Premium HUD -->
+      <div id="hud" class="hud hidden">
+        <!-- Top Left: Owner Crown + Mission + Radio -->
+        <div class="hud-top-left">
+          <div class="owner-pill">
+            <span class="crown">👑</span>
+            <div class="owner-pill-text">
+              <span class="owner-label">OFFICIAL OWNER</span>
+              <strong id="hudOwnerName">BADHON</strong>
+            </div>
+            <span class="empire-pct" id="hudEmpirePct">0%</span>
+          </div>
+
+          <div class="mission-box" id="hudMissionBox">
+            <div class="mission-title" id="hudMissionTitle">MISSION READY</div>
+            <div class="mission-desc" id="hudMissionDesc">Drive into the gold beacon on Ocean Blvd or buy luxury properties!</div>
+            <div class="mission-timer hidden" id="hudMissionTimer">00:45</div>
+          </div>
+
+          <div class="radio-toast hidden" id="radioToast">
+            📻 <span id="radioStationName">SUNSET LOUNGE FM</span>
+          </div>
+        </div>
+
+        <!-- Top Right: GTA-Style Money, Bars, Wanted Stars, Weapon & Controls -->
+        <div class="hud-top-right">
+          <div class="meta-row">
+            <span id="hudTimeOfDay">🌅 GOLDEN HOUR</span>
+            <span id="hudClock">17:45</span>
+            <span id="hudCamMode">CAM: CHASE</span>
+          </div>
+
+          <div class="cash-display" id="hudCash">$00002500</div>
+          <div class="income-rate" id="hudIncomeRate">+$0 / 15s empire income</div>
+
+          <div class="bars-row">
+            <div class="bar-wrap health-bar" title="Health">
+              <span class="bar-icon">❤️</span>
+              <div class="bar-track"><div class="bar-fill" id="hudHealthFill" style="width: 100%"></div></div>
+              <span class="bar-num" id="hudHealthNum">100</span>
+            </div>
+            <div class="bar-wrap armor-bar" title="Armor">
+              <span class="bar-icon">🛡️</span>
+              <div class="bar-track"><div class="bar-fill" id="hudArmorFill" style="width: 100%"></div></div>
+              <span class="bar-num" id="hudArmorNum">100</span>
+            </div>
+          </div>
+
+          <div class="wanted-stars" id="hudWantedStars" aria-label="Wanted Level">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+
+          <!-- Active Weapon Pill (On Foot) -->
+          <div class="weapon-pill" id="weaponPill">
+            <span id="hudWeaponIcon">🔫</span>
+            <strong id="hudWeaponName">TACTICAL PISTOL</strong>
+            <span class="weapon-keys">[1/2/3] · Click to Fire</span>
+          </div>
+
+          <div class="hud-quick-btns">
+            <button type="button" class="hud-btn exit-car-btn hidden" id="btnExitVehicle" title="Exit Vehicle (F or E)">🚪 Exit [F]</button>
+            <button type="button" class="hud-btn" id="btnEmpire" title="Empire Real Estate (B)">🏢 Empire</button>
+            <button type="button" class="hud-btn owner-boss-btn" id="btnOwnerMenu" title="Owner Boss Panel (O)">👑 Owner</button>
+            <button type="button" class="hud-btn" id="btnCam" title="Switch Camera (V)">🎥</button>
+            <button type="button" class="hud-btn" id="btnWeather" title="Toggle Rain (U)">🌧️</button>
+            <button type="button" class="hud-btn" id="btnRadio" title="Switch Radio (R)">📻</button>
+            <button type="button" class="hud-btn" id="btnTime" title="Switch Sky Time (T)">☀️</button>
+            <button type="button" class="hud-btn" id="btnMute" title="Mute Audio (M)">🔊</button>
+            <button type="button" class="hud-btn" id="btnPause" title="Pause (P / Esc)">⏸</button>
+          </div>
+        </div>
+
+        <!-- Center Interaction Prompt -->
+        <div class="action-prompt hidden" id="actionPrompt">
+          Press <kbd>F</kbd> or <kbd>E</kbd> to enter <strong>Vento V12</strong>
+        </div>
+
+        <!-- Center Cinematic Notification Banner -->
+        <div class="center-banner hidden" id="centerBanner">
+          <div class="banner-title" id="bannerTitle">PROPERTY ACQUIRED</div>
+          <div class="banner-sub" id="bannerSub">Ocean View Hotel — Owned by Badhon</div>
+        </div>
+
+        <!-- Bottom Left: GTA-Style Rounded Square / Radar Map -->
+        <div class="radar-wrap">
+          <canvas id="minimapCanvas" width="184" height="184"></canvas>
+          <div class="radar-north">N</div>
+          <div class="radar-zone" id="hudZoneName">OCEAN BOULEVARD</div>
+        </div>
+
+        <!-- Bottom Right: Luxury Vehicle Telemetry -->
+        <div class="speedo-wrap hidden" id="speedoWrap">
+          <div class="veh-header-row">
+            <span class="vehicle-name" id="hudVehicleName">VENTO V12</span>
+            <span class="veh-hp-badge" id="hudVehHp">HP 100%</span>
+          </div>
+          <div class="speedo-row">
+            <span class="speed-num" id="hudSpeedNum">0</span>
+            <span class="speed-unit" id="hudSpeedUnit">KM/H</span>
+          </div>
+          <div class="nitro-bar-wrap" id="nitroRow">
+            <span class="nitro-label" id="nitroLabel">TURBO [SHIFT]</span>
+            <div class="nitro-track"><div class="nitro-fill" id="hudNitroFill" style="width: 100%"></div></div>
+          </div>
+          <div class="vehicle-hint" id="vehicleHint">
+            <kbd>F</kbd>/<kbd>E</kbd> Exit · <kbd>Space</kbd> Drift · <kbd>H</kbd> Horn · <kbd>V</kbd> Camera
+          </div>
+        </div>
+
+        <!-- On-foot Controls Mini Bar -->
+        <div class="foot-hint" id="footHint">
+          <kbd>WASD</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>F</kbd>/<kbd>E</kbd> Enter Vehicle · <kbd>Click</kbd> Shoot · <kbd>1-3</kbd> Guns · <kbd>V</kbd> Cam · <kbd>O</kbd> Owner
+        </div>
+      </div>
+
+      <!-- Start Menu Overlay (Luxury Obsidian & Gold Theme) -->
+      <div id="startOverlay" class="overlay">
+        <div class="vice-panel menu-panel">
+          <div class="menu-badges">
+            <span class="lux-badge slate-badge">🌆 3D OPEN-WORLD METROPOLIS</span>
+            <span class="lux-badge gold-badge">👑 OFFICIAL OWNER: BADHON</span>
+          </div>
+
+          <h1 class="vice-logo">
+            <span class="logo-vice">VICE METRO</span>
+            <span class="logo-3d">3D</span>
+          </h1>
+          <div class="logo-edition">LUXURY REALISTIC EDITION — BY BADHON (BODIUL ALAM BADHON)</div>
+
+          <p class="menu-tagline">
+            Drive sculpted supercars, superbikes &amp; a <strong>flyable 3D Helicopter</strong>, switch weapons,
+            outrun 5-star VCPD chases, toggle live rain &amp; buy every landmark in the city!
+          </p>
+
+          <div class="owner-input-row">
+            <label for="ownerNameInput">👑 Owner / Boss Name:</label>
+            <input id="ownerNameInput" type="text" maxlength="18" value="Badhon" placeholder="Your Name" />
+            <div class="saved-stat-chip">💰 Cash: <strong id="menuCash">$2,500</strong></div>
+            <div class="saved-stat-chip">🏢 Empire: <strong id="menuEmpire">0 / 5</strong></div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feat-card">
+              <span>🏎️</span>
+              <div>
+                <strong>Sculpted Luxury Fleet + Helicopter</strong>
+                <small>Vento V12, Rosso GT, Armored SUV, Superbike &amp; Flyable Chopper</small>
+              </div>
+            </div>
+            <div class="feat-card">
+              <span>🔫</span>
+              <div>
+                <strong>Full Action &amp; Weapon Arsenal</strong>
+                <small>Switch Fist, Tactical Pistol &amp; Assault Rifle + realistic tracers</small>
+              </div>
+            </div>
+            <div class="feat-card">
+              <span>🏢</span>
+              <div>
+                <strong>City Empire &amp; Boss Panel [O]</strong>
+                <small>Buy 5 skyscrapers, put your name on rooftops &amp; drop rides anytime</small>
+              </div>
+            </div>
+            <div class="feat-card">
+              <span>🌦️</span>
+              <div>
+                <strong>PBR Reflections, Rain &amp; 3 Cameras</strong>
+                <small>Golden Hour, Daylight, Night, live 3D rain &amp; Hood Cam [V]</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button type="button" class="btn-lux-primary" id="btnPlay">
+              ▶ ENTER VICE METRO
+            </button>
+            <button type="button" class="btn-lux-secondary" id="btnResetSave">
+              🔄 New Save
+            </button>
+          </div>
+
+          <div class="controls-strip">
+            <span><kbd>W A S D</kbd> Move / Drive / Fly</span>
+            <span><kbd>F</kbd> / <kbd>E</kbd> Enter &amp; Exit Vehicle</span>
+            <span><kbd>Shift</kbd> Sprint / Turbo</span>
+            <span><kbd>Space</kbd> Jump / Drift / Chopper Up</span>
+            <span><kbd>C</kbd> Chopper Down</span>
+            <span><kbd>1 2 3</kbd> + <kbd>Click</kbd> Weapons</span>
+            <span><kbd>V</kbd> Camera · <kbd>U</kbd> Rain · <kbd>O</kbd> Owner</span>
+          </div>
+
+          <div class="owner-footer">
+            © 2026 <strong>Badhon (Bodiul Alam Badhon)</strong> — Owner &amp; Creator of Vice Metro 3D
+          </div>
+        </div>
+      </div>
+
+      <!-- Empire Properties Modal (B key) -->
+      <div id="empireOverlay" class="overlay hidden">
+        <div class="vice-panel modal-panel">
+          <div class="modal-header">
+            <div>
+              <span class="lux-badge gold-badge">👑 REAL ESTATE EMPIRE</span>
+              <h2>Luxury City Properties</h2>
+            </div>
+            <button type="button" class="close-btn" id="btnCloseEmpire">✕</button>
+          </div>
+          <p class="modal-sub">
+            Acquire iconic skyscrapers and beachfront assets. Your name is displayed on the rooftop and passive cash flows every 15 seconds.
+          </p>
+          <div id="empireList" class="empire-list"></div>
+          <div class="modal-footer-row">
+            <div class="empire-total-box">
+              Ownership: <strong id="modalEmpirePct">0%</strong> · Income: <strong id="modalIncomeRate">$0 / 15s</strong>
+            </div>
+            <button type="button" class="btn-lux-secondary" id="btnCloseEmpireBottom">Back to City</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner Boss Panel Modal (O key) -->
+      <div id="ownerOverlay" class="overlay hidden">
+        <div class="vice-panel modal-panel">
+          <div class="modal-header">
+            <div>
+              <span class="lux-badge gold-badge">👑 EXCLUSIVE GAME OWNER CONTROLS</span>
+              <h2 id="ownerModalTitle">Badhon's Boss Panel</h2>
+            </div>
+            <button type="button" class="close-btn" id="btnCloseOwner">✕</button>
+          </div>
+          <p class="modal-sub">
+            Instant vehicle delivery, helicopter dispatch, weather &amp; treasury controls reserved for the game Owner.
+          </p>
+
+          <div class="boss-section-title">🏎️ Instant Garage &amp; Air Support</div>
+          <div class="boss-grid">
+            <button type="button" class="boss-btn" data-spawn="vento">🖤 Vento V12 (Obsidian)</button>
+            <button type="button" class="boss-btn" data-spawn="rosso">❤️ Rosso GT (Crimson)</button>
+            <button type="button" class="boss-btn" data-spawn="suv">🛡️ Sovereign Armored SUV</button>
+            <button type="button" class="boss-btn" data-spawn="bike">🏍️ Apex R1 Superbike</button>
+            <button type="button" class="boss-btn gold" data-spawn="heli">🚁 Badhon Executive Chopper</button>
+            <button type="button" class="boss-btn" data-spawn="police">🚓 VCPD Interceptor</button>
+          </div>
+
+          <div class="boss-section-title">💼 Boss Privileges</div>
+          <div class="boss-grid">
+            <button type="button" class="boss-btn gold" id="bossAddCash">💵 Owner Treasury (+$5,000)</button>
+            <button type="button" class="boss-btn sky" id="bossClearWanted">⭐ Clear Wanted Stars</button>
+            <button type="button" class="boss-btn green" id="bossFullHealth">❤️ Full Health, Armor &amp; Repair</button>
+            <button type="button" class="boss-btn" id="bossTeleportTower">🏢 Warp to Badhon Tower</button>
+          </div>
+
+          <div class="boss-section-title">🌤️ Atmosphere &amp; Weather</div>
+          <div class="boss-grid four-col">
+            <button type="button" class="boss-btn" data-sky="golden">🌅 Golden Hour</button>
+            <button type="button" class="boss-btn" data-sky="day">☀️ Daylight</button>
+            <button type="button" class="boss-btn" data-sky="night">🌃 Metro Night</button>
+            <button type="button" class="boss-btn sky" id="bossToggleRain">🌧️ Toggle Rain</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="vice-panel small-panel">
+          <span class="lux-badge gold-badge">👑 VICE METRO 3D</span>
+          <h2>GAME PAUSED</h2>
+          <p class="modal-sub">Owner: <strong id="pauseOwnerName">Badhon</strong></p>
+          <div class="menu-actions">
+            <button type="button" class="btn-lux-primary" id="btnResume">▶ RESUME</button>
+            <button type="button" class="btn-lux-secondary" id="btnMainMenu">🏠 Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wasted / Busted Overlay -->
+      <div id="endOverlay" class="overlay hidden">
+        <div class="vice-panel small-panel">
+          <h2 class="wasted-title" id="endTitle">WASTED</h2>
+          <p class="modal-sub" id="endReason">You were taken to Vice Medical Center. Fee: $200</p>
+          <div class="menu-actions">
+            <button type="button" class="btn-lux-primary" id="btnRespawn">▶ RESPAWN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touchControls" class="touch-controls hidden">
+        <div class="touch-pad-left">
+          <button type="button" class="t-btn" id="tLeft">◀</button>
+          <button type="button" class="t-btn" id="tRight">▶</button>
+        </div>
+        <div class="touch-pad-right">
+          <button type="button" class="t-btn t-action" id="tEnter">F</button>
+          <button type="button" class="t-btn t-fire" id="tFire">🔫</button>
+          <button type="button" class="t-btn t-brake" id="tDown">▼</button>
+          <button type="button" class="t-btn t-gas" id="tUp">▲</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/three@0.147.0/build/three.min.js';document.head.appendChild(s);"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
